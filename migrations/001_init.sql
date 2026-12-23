@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS devices (
+  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name                  text NOT NULL,
+  type                  text NOT NULL,
+  address               text NOT NULL UNIQUE,
+  created_at            timestamptz NOT NULL DEFAULT now(),
+  updated_at            timestamptz NOT NULL DEFAULT now(),
+  state                 text NOT NULL DEFAULT 'UNKNOWN' CHECK (state IN ('UNKNOWN', 'UP', 'DOWN')),
+  consecutive_failures  integer NOT NULL DEFAULT 0,
+  protocol              text,
+  hardware_version      text,
+  software_version      text,
+  firmware_version      text,
+  device_status         text,
+  checksum              text,
+  checksum_valid        boolean,
+  last_error            text,
+  last_checked_at       timestamptz,
+  last_seen_at          timestamptz
+);

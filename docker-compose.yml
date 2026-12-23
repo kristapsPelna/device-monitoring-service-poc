@@ -1,0 +1,59 @@
+name: device-monitor-demo
+
+x-settings: &settings
+  env_file: [{ path: .env, required: false }]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: monitor
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "monitor"]
+      interval: 2s
+      retries: 30
+
+  monitor:
+    build: .
+    image: device-monitor
+    pull_policy: never
+    init: true
+    depends_on:
+      postgres: { condition: service_healthy }
+    <<: *settings
+    environment:
+      # these win over .env, which may be set up for running outside Docker
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/monitor
+    ports: ["127.0.0.1:${PORT:-3000}:3000"]
+    volumes: ["./checksum-binary:/app/checksum-binary:ro"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      retries: 12
+
+  simulator:
+    image: device-monitor
+    pull_policy: never # built by the monitor service above
+    init: true
+    command: ["node", "--experimental-transform-types", "src/simulator/main.ts"]
+    depends_on:
+      monitor: { condition: service_healthy }
+    <<: *settings
+    environment:
+      MONITOR_URL: http://monitor:3000
+      SIMULATOR_HOST: simulator
+    ports: ["127.0.0.1:4001-4005:4001-4005"]
+    volumes: ["./checksum-binary:/app/checksum-binary:ro"]
+
+volumes:
+  postgres-data:

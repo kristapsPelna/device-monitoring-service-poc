@@ -1,0 +1,41 @@
+{
+  "name": "device-monitoring-service-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Monitors network devices over REST and gRPC and exposes their latest status",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --watch --experimental-transform-types --env-file-if-exists=.env src/server.ts",
+    "simulator": "node --experimental-transform-types --env-file-if-exists=.env src/simulator/main.ts",
+    "start": "node --experimental-transform-types --env-file-if-exists=.env src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "@hono/node-server": "^2.1.13",
+    "@hono/zod-openapi": "^1.6.5",
+    "hono": "^5.0.4",
+    "kysely": "^0.29.10",
+    "p-map": "^7.1.2",
+    "p-retry": "^9.0.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "swagger-ui-dist": "^5.36.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@testcontainers/postgresql": "^12.2.3",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

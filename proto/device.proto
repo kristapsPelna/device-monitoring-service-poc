@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package device.v1;
+
+service DeviceService {
+  rpc GetDiagnostics(GetDiagnosticsRequest) returns (Diagnostics);
+}
+
+message GetDiagnosticsRequest {}
+
+message Diagnostics {
+  string hardware_version = 1;
+  string software_version = 2;
+  string firmware_version = 3;
+  string status = 4;
+  string checksum = 5;
+}
